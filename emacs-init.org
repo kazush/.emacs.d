@@ -450,6 +450,13 @@ Add small wrappers so that I can launch intended browser as needed.
     (my/browse-url-at-point-with-default-browser)))
 #+end_src
 
+Define functions required for termux.
+
+#+begin_src emacs-lisp
+(defun android-browse-url (url is-share)
+  (browse-url-xdg-open url))
+#+end_src
+
 ** Image Converter
 
 #+begin_src emacs-lisp
