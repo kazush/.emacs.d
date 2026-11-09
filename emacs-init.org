@@ -416,7 +416,6 @@ This is a temporary measure. Set variables to try to avoid unwanted line breaks.
               ("RET" . my/shr-browse-url-with-eww))
   :custom
   (shr-use-fonts nil)
-  (shr-max-width 100000)
   (shr-fill-text nil)
   :config
 
@@ -7725,6 +7724,7 @@ and stream is t."
   ;; :custom
   ;; (elfeed-search-remain-on-entry t)  ;; for navigation from split entry pane.
   :commands (my/elfeed-update-async)
+  :hook ((elfeed-show-update . visual-line-mode))
   :config
   ;; Add time to the search result.
   (defun elfeed-search-format-date (date)
