@@ -30,31 +30,43 @@ Some tiny macros to increase code readability and take care of the issue with
 :if keyword not working with straight.el.
 
 #+begin_src emacs-lisp
-  (defmacro use-package-if (cond name &rest args)
-    `(when ,cond
-       (use-package ,name ,@args)))
+(defconst my/termux-p
+  (file-directory-p "/data/data/com.termux/")
+  "Non-nil when running on Termux.")
 
-  (defmacro when-use-exwm (&rest body)
-    `(when (and (eq window-system 'x)
+(defmacro use-package-if (cond name &rest args)
+  `(when ,cond
+     (use-package ,name ,@args)))
+
+(defmacro when-use-exwm (&rest body)
+  `(when (and (eq window-system 'x)
+              (member (getenv "use_exwm") '("1" "yes")))
+     (progn ,@body)))
+
+(defmacro when-not-use-exwm (&rest body)
+  `(unless (and (eq window-system 'x)
                 (member (getenv "use_exwm") '("1" "yes")))
-       (progn ,@body)))
+     (progn ,@body)))
 
-  (defmacro when-not-use-exwm (&rest body)
-    `(unless (and (eq window-system 'x)
-                  (member (getenv "use_exwm") '("1" "yes")))
-       (progn ,@body)))
+(defmacro use-package-if-exwm (name &rest args)
+  `(when-use-exwm
+    (use-package ,name ,@args)))
 
-  (defmacro use-package-if-exwm (name &rest args)
-    `(when-use-exwm
-      (use-package ,name ,@args)))
+(defmacro use-package-if-not-exwm (name &rest args)
+  `(when-not-use-exwm
+    (use-package ,name ,@args)))
 
-  (defmacro use-package-if-not-exwm (name &rest args)
-    `(when-not-use-exwm
-      (use-package ,name ,@args)))
+(defmacro use-package-if-gui (name &rest args)
+  `(when window-system
+     (use-package ,name ,@args)))
 
-  (defmacro use-package-if-gui (name &rest args)
-    `(when window-system
-       (use-package ,name ,@args)))
+(defmacro use-package-if-termux (name &rest args)
+  `(when my/termux-p
+     (use-package ,name ,@args)))
+
+(defmacro use-package-unless-termux (name &rest args)
+  `(unless my/termux-p
+     (use-package ,name ,@args)))
 #+end_src
 
 Tiny helper function to return file contents as string.
@@ -903,8 +915,7 @@ Specify Japanese input method ~Mozc~ (which bases Google Japanese Input method).
 Currently it is disabled as I don't want to build emacs-mozc on Arch.
 
 #+begin_src emacs-lisp
-(use-package mozc
-  :if (not (file-directory-p "/data/data/com.termux/"))
+(use-package-unless-termux mozc
   :custom
   (default-input-method "japanese-mozc")
   (mozc-candidate-style 'echo-area)
@@ -933,8 +944,7 @@ Currently it is disabled as I don't want to build emacs-mozc on Arch.
 #+end_src
 
 #+begin_src emacs-lisp
-(use-package mozc-cand-posframe
-  :if (not (file-directory-p "/data/data/com.termux/"))
+(use-package-unless-termux mozc-cand-posframe
   :after mozc
   :config
   (setq mozc-candidate-style 'posframe)
@@ -947,8 +957,7 @@ Currently it is disabled as I don't want to build emacs-mozc on Arch.
 *** mozc-modeless
 
 #+begin_src emacs-lisp
-(use-package mozc-modeless
-  :if (not (file-directory-p "/data/data/com.termux/"))
+(use-package-unless-termux mozc-modeless
   :straight (:type git :host github :repo "kiyoka/mozc-modeless-emacs")
   :after mozc
   :config
@@ -958,8 +967,7 @@ Currently it is disabled as I don't want to build emacs-mozc on Arch.
 *** ddskk
 
 #+begin_src emacs-lisp
-(use-package ddskk
-  :if (file-directory-p "/data/data/com.termux/")
+(use-package-if-termux ddskk
   :bind ("C-x C-j" . skk-mode)
   :custom
   (skk-sticky-key ";")
